@@ -53,52 +53,56 @@ $featuredImage = getPageFeaturedImage('refugee-student-support');
 <?php // Optional highlighted panel, shared with every other public page. ?>
 <?= renderFeaturedBlock('refugee-student-support') ?>
 
-<!-- Who the programme is for -->
-<?php if (!empty($intro['content'])): ?>
+<?php
+/*
+ * One section wrapper, headings spaced with margin-top, and a single divider at
+ * the top - the same shape as Publications and Migration Studies. Alternating
+ * background bands (.section--alt) belong to the home page; using them here
+ * made this page read as a different template from its siblings in the same
+ * Service menu.
+ *
+ * $gap is applied to every heading after the first, whichever sections the
+ * admin has left populated, so emptying one does not leave a double space.
+ */
+$firstHeading = true;
+
+/*
+ * Captured by reference on purpose. An arrow function (fn() => ...) binds by
+ * VALUE at the point it is defined, so $firstHeading would have stayed true
+ * forever and every heading after the first would have lost its spacing - which
+ * is exactly what happened the first time round. The closure flips the flag
+ * itself so callers cannot forget to.
+ */
+$gap = function () use (&$firstHeading) {
+    if ($firstHeading) {
+        $firstHeading = false;
+        return '';
+    }
+    return ' style="margin-top: 4rem;"';
+};
+?>
 <section class="section">
     <div class="container">
         <div class="content-max">
             <div class="section__divider"></div>
-            <h2 class="section__title">Who the program is for</h2>
+
+            <?php if (!empty($intro['content'])): ?>
+            <h2 class="section__title"<?= $gap() ?>>Who the program is for</h2>
             <div class="prose"><?= formatText($intro['content']) ?></div>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
+            <?php endif; ?>
 
-<!-- Barriers -->
-<?php if (!empty($barriers['content'])): ?>
-<section class="section section--alt">
-    <div class="container">
-        <div class="content-max">
-            <div class="section__divider"></div>
-            <h2 class="section__title">Barriers to higher education</h2>
+            <?php if (!empty($barriers['content'])): ?>
+            <h2 class="section__title"<?= $gap() ?>>Barriers to higher education</h2>
             <div class="prose"><?= formatText($barriers['content']) ?></div>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
+            <?php endif; ?>
 
-<!-- What the programme does -->
-<?php if (!empty($programme['content'])): ?>
-<section class="section">
-    <div class="container">
-        <div class="content-max">
-            <div class="section__divider"></div>
-            <h2 class="section__title">What the program does</h2>
+            <?php if (!empty($programme['content'])): ?>
+            <h2 class="section__title"<?= $gap() ?>>What the program does</h2>
             <div class="prose"><?= formatText($programme['content']) ?></div>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
+            <?php endif; ?>
 
-<!-- Campus Support Group -->
-<?php if (!empty($members)): ?>
-<section class="section section--alt">
-    <div class="container">
-        <div class="content-max">
-            <div class="section__divider"></div>
-            <h2 class="section__title">Campus Support Group</h2>
+            <?php if (!empty($members)): ?>
+            <h2 class="section__title"<?= $gap() ?>>Campus Support Group</h2>
             <p class="text-muted" style="margin-bottom: 1.5rem;">
                 Staff and faculty across the university who coordinate outreach, admissions
                 and financial aid navigation, and referrals to other services.
@@ -121,33 +125,17 @@ $featuredImage = getPageFeaturedImage('refugee-student-support');
                     <?php endif; ?>
                 <?php endforeach; ?>
             </div>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
+            <?php endif; ?>
 
-<!-- Getting in touch -->
-<section class="section">
-    <div class="container">
-        <div class="content-max">
-            <div class="section__divider"></div>
-            <h2 class="section__title">Interested in the program?</h2>
+            <h2 class="section__title"<?= $gap() ?>>Interested in the program?</h2>
             <p>
                 Refugee students who would like to know what the program offers should contact
                 Rey Koslowski at
                 <a href="mailto:<?= e($contactEmail) ?>"><?= e($contactEmail) ?></a>.
             </p>
-        </div>
-    </div>
-</section>
 
-<!-- Helpful information -->
-<?php if (!empty($resources)): ?>
-<section class="section section--alt">
-    <div class="container">
-        <div class="content-max">
-            <div class="section__divider"></div>
-            <h2 class="section__title">Helpful information</h2>
+            <?php if (!empty($resources)): ?>
+            <h2 class="section__title"<?= $gap() ?>>Helpful information</h2>
             <p class="text-muted" style="margin-bottom: 1.5rem;">
                 Admissions, financial aid and credential-evaluation services that refugee
                 students most often need. These open in a new tab.
@@ -168,9 +156,9 @@ $featuredImage = getPageFeaturedImage('refugee-student-support');
                     </li>
                 <?php endforeach; ?>
             </ul>
+            <?php endif; ?>
         </div>
     </div>
 </section>
-<?php endif; ?>
 
 <?php include 'includes/footer.php'; ?>
