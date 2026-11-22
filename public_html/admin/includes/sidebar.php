@@ -14,6 +14,7 @@
         <a href="edit-migration.php" class="admin-sidebar__link <?= $adminPage === 'edit-migration' ? 'admin-sidebar__link--active' : '' ?>">🌍 Migration Studies</a>
         <a href="edit-professional-service.php" class="admin-sidebar__link <?= $adminPage === 'edit-professional-service' ? 'admin-sidebar__link--active' : '' ?>">⚖️ Prof. Service</a>
         <a href="edit-community-engagement.php" class="admin-sidebar__link <?= $adminPage === 'edit-community-engagement' ? 'admin-sidebar__link--active' : '' ?>">🤝 Community</a>
+        <a href="edit-refugee-support.php" class="admin-sidebar__link <?= $adminPage === 'edit-refugee-support' ? 'admin-sidebar__link--active' : '' ?>">🧭 Refugee Support</a>
 
         <a href="analytics.php" class="admin-sidebar__link <?= $adminPage === 'analytics' ? 'admin-sidebar__link--active' : '' ?>" style="margin-top: 0.5rem;">&#128200; Analytics</a>
         <a href="media-manager.php" class="admin-sidebar__link <?= $adminPage === 'media-manager' ? 'admin-sidebar__link--active' : '' ?>" style="margin-top: 0.5rem;">🖼 Media Manager</a>

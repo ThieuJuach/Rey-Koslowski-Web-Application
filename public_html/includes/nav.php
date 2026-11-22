@@ -17,7 +17,7 @@
             
             <!-- Services dropdown — responsive: click on mobile, hover on desktop -->
             <div class="nav__item nav__item--dropdown" id="servicesDropdown">
-                <button class="nav__link nav__link--dropdown-trigger <?= in_array($current, ['migration-studies', 'professional-service', 'community-engagement']) ? 'nav__link--active' : '' ?>" 
+                <button class="nav__link nav__link--dropdown-trigger <?= in_array($current, ['migration-studies', 'professional-service', 'community-engagement', 'refugee-student-support']) ? 'nav__link--active' : '' ?>" 
                         aria-expanded="false" aria-haspopup="true" type="button">
                     Service ▾
                 </button>
@@ -25,6 +25,7 @@
                     <a href="<?= SITE_URL ?>/migration-studies.php" class="nav__dropdown-link" role="menuitem">Migration Studies</a>
                     <a href="<?= SITE_URL ?>/professional-service.php" class="nav__dropdown-link" role="menuitem">Professional Service</a>
                     <a href="<?= SITE_URL ?>/community-engagement.php" class="nav__dropdown-link" role="menuitem">Community Engagement</a>
+                    <a href="<?= SITE_URL ?>/refugee-student-support.php" class="nav__dropdown-link" role="menuitem">Refugee Student Support</a>
                 </div>
             </div>
 

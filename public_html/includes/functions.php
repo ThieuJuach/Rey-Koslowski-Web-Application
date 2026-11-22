@@ -488,6 +488,37 @@ function validateSchemaOrFail(array $input, array $schema, bool $rejectUnknown =
 define('ALLOWED_HTML_TAGS', '<a><p><br><strong><b><em><i><ul><ol><li><h3><h4><h5><h6><blockquote><span><sub><sup><hr>');
 
 /**
+ * Campus Support Group for the Refugee Student Support Program.
+ *
+ * Ordered the way the admin arranges it, not alphabetically: the coordinator is
+ * meant to appear first so a student knows who to approach.
+ */
+function getRefugeeSupportMembers(): array {
+    global $pdo;
+    return $pdo->query(
+        "SELECT * FROM refugee_support_members
+          WHERE is_visible = 1
+          ORDER BY display_order ASC, id ASC"
+    )->fetchAll();
+}
+
+/**
+ * The "helpful information" links on the Refugee Student Support page.
+ *
+ * These point at admissions, aid and credential-evaluation services that each
+ * publish on their own schedule, so they are editable rather than hardcoded -
+ * a dead link here costs a student real time.
+ */
+function getRefugeeSupportResources(): array {
+    global $pdo;
+    return $pdo->query(
+        "SELECT * FROM refugee_support_resources
+          WHERE is_visible = 1
+          ORDER BY display_order ASC, id ASC"
+    )->fetchAll();
+}
+
+/**
  * Format admin-entered text preserving paragraphs, line breaks, caps, and safe hyperlinks.
  * 
  * IMPORTANT: This function preserves the EXACT formatting entered by the admin:

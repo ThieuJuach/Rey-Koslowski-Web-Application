@@ -96,6 +96,10 @@ $pages = [
     ['loc' => '/community-engagement.php',  'file' => 'community-engagement.php',
      'tables' => ['community_engagement_items'], 'priority' => '0.6', 'changefreq' => 'yearly'],
 
+    ['loc' => '/refugee-student-support.php', 'file' => 'refugee-student-support.php',
+     'tables' => ['pages', 'refugee_support_members', 'refugee_support_resources'],
+     'priority' => '0.6', 'changefreq' => 'monthly'],
+
     ['loc' => '/contact.php',               'file' => 'contact.php',
      'tables' => ['site_settings'],         'priority' => '0.5', 'changefreq' => 'yearly'],
 ];

@@ -139,6 +139,46 @@ if ($term !== '') {
                 'href'    => fn($r) => $r['link_url'] ?: SITE_URL . '/community-engagement.php',
                 'meta'    => fn($r) => '',
             ],
+            /*
+             * Refugee Student Support, in three parts: the page's own prose, the
+             * support group, and the helpful links. Without the prose row a
+             * search for "asylee" or "SIV" - the words a student would actually
+             * type - would find nothing, because those terms appear only in the
+             * body text and not in any item title.
+             */
+            [
+                'label'   => 'Refugee Student Support',
+                'sql'     => "SELECT title, content FROM pages
+                              WHERE is_visible = 1
+                                AND slug IN ('refugee-student-support', 'refugee-support-barriers',
+                                             'refugee-support-program')
+                                AND (title LIKE ? OR content LIKE ?)
+                              LIMIT 5",
+                'title'   => fn($r) => $r['title'],
+                'snippet' => fn($r) => strip_tags((string) $r['content']),
+                'href'    => fn($r) => SITE_URL . '/refugee-student-support.php',
+                'meta'    => fn($r) => '',
+            ],
+            [
+                'label'   => 'Refugee Student Support',
+                'sql'     => "SELECT name, role, profile_url FROM refugee_support_members
+                              WHERE is_visible = 1 AND (name LIKE ? OR role LIKE ?)
+                              ORDER BY display_order ASC LIMIT 20",
+                'title'   => fn($r) => $r['name'],
+                'snippet' => fn($r) => $r['role'] ?: 'Campus Support Group',
+                'href'    => fn($r) => $r['profile_url'] ?: SITE_URL . '/refugee-student-support.php',
+                'meta'    => fn($r) => 'Campus Support Group',
+            ],
+            [
+                'label'   => 'Refugee Student Support',
+                'sql'     => "SELECT title, url FROM refugee_support_resources
+                              WHERE is_visible = 1 AND title LIKE ?
+                              ORDER BY display_order ASC LIMIT 20",
+                'title'   => fn($r) => $r['title'],
+                'snippet' => fn($r) => 'Helpful information for refugee students',
+                'href'    => fn($r) => $r['url'] ?: SITE_URL . '/refugee-student-support.php',
+                'meta'    => fn($r) => '',
+            ],
         ];
 
         $like = '%' . $term . '%';
@@ -175,7 +215,14 @@ if ($term !== '') {
                     'meta'    => (string) ($src['meta'])($r),
                 ];
             }
-            $results[$src['label']] = $group;
+            /*
+             * Merge, never assign. Several sources can share one label - the
+             * Refugee Student Support page contributes its prose, its support
+             * group and its links under a single heading - and a plain
+             * assignment would keep only the last of them while $total still
+             * counted them all, so the heading would disagree with its own list.
+             */
+            $results[$src['label']] = array_merge($results[$src['label']] ?? [], $group);
             $total += count($group);
         }
     }

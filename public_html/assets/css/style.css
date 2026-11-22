@@ -717,6 +717,34 @@ a.current-item__title:hover { color: var(--color-accent); }
 .faculty-card:hover .faculty-card__name { color: var(--color-accent); }
 .faculty-card__dept { font-size: 0.75rem; color: var(--color-muted); margin-top: 0.25rem; }
 
+/* ─── Resource list ─────────────────────────────────────────────────────────
+   External reference links, as on the Refugee Student Support page. Built on
+   the same card surface and hover treatment as .faculty-card so the two read
+   as one family, but laid out as a single column: these are links to scan and
+   follow, not a grid to browse. */
+.resource-list { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; }
+.resource-list__item { margin: 0; }
+.resource-list__link {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    background: var(--color-card); padding: 0.875rem 1.25rem;
+    border: 1px solid var(--color-border); border-left: 3px solid transparent;
+    border-radius: var(--radius); box-shadow: var(--shadow-soft);
+    text-decoration: none; color: var(--color-fg);
+    transition: border-color 0.2s, border-left-color 0.2s, box-shadow 0.3s, transform 0.3s;
+}
+.resource-list__link:hover,
+.resource-list__link:focus-visible {
+    border-color: hsla(38, 75%, 55%, 0.5);
+    border-left-color: var(--color-accent);
+    box-shadow: var(--shadow-elevated);
+    transform: translateY(-2px);
+}
+.resource-list__title { font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
+.resource-list__link:hover .resource-list__title { color: var(--color-accent); }
+/* The arrow is decoration; it must not shrink the title's tap area on a phone. */
+.resource-list__icon { flex-shrink: 0; color: var(--color-muted); }
+.resource-list__link:hover .resource-list__icon { color: var(--color-accent); }
+
 /* Migration Courses */
 .migration-courses { display: flex; flex-direction: column; gap: 1rem; }
 .migration-course-card { display: flex; align-items: flex-start; gap: 1rem; background: var(--color-card); padding: 1.25rem 1.5rem; border-radius: var(--radius); border: 1px solid var(--color-border); box-shadow: var(--shadow-soft); }
