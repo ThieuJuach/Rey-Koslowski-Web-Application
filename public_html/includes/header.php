@@ -22,8 +22,17 @@ enforceRateLimit('public_page', PUBLIC_PAGE_MAX_PER_MINUTE, 60, 'html');
     <meta name="theme-color" content="#1e3a6e">
     <?php
     // Canonical URL — home page gets trailing-slash form, not /index.php
+    /*
+     * A page may set $canonicalOverride before including this file. The
+     * script-name default cannot describe a page served by a shared renderer:
+     * every admin-built page runs through page.php, so without the override
+     * they would all declare the same canonical URL and Google would treat
+     * them as one page duplicated many times.
+     */
     $canonicalPage = basename($_SERVER['SCRIPT_NAME']);
-    $canonicalUrl  = ($canonicalPage === 'index.php') ? SITE_URL . '/' : SITE_URL . '/' . $canonicalPage;
+    $canonicalUrl  = !empty($canonicalOverride)
+        ? SITE_URL . $canonicalOverride
+        : (($canonicalPage === 'index.php') ? SITE_URL . '/' : SITE_URL . '/' . $canonicalPage);
 
     // Title: pages may override entirely via $fullPageTitle
     $fullTitle = !empty($fullPageTitle)

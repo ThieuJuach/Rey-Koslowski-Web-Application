@@ -104,11 +104,27 @@ $pages = [
      'tables' => ['site_settings'],         'priority' => '0.5', 'changefreq' => 'yearly'],
 ];
 
+/*
+ * Admin-built pages join the fixed list. Their <lastmod> comes from the page's
+ * own updated_at rather than a file mtime: there is no file to stat, and the
+ * row changes exactly when the content does.
+ */
+foreach (getAllCustomPages() as $cp) {
+    $pages[] = [
+        'loc'        => customPageHref($cp['slug']),
+        'file'       => 'page.php',
+        'tables'     => [],
+        'lastmod'    => substr((string) ($cp['updated_at'] ?: $cp['created_at']), 0, 10),
+        'priority'   => '0.5',
+        'changefreq' => 'monthly',
+    ];
+}
+
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
 foreach ($pages as $page) {
-    $lastmod = newestUpdate($page['tables'], __DIR__ . '/' . $page['file']);
+    $lastmod = $page['lastmod'] ?? newestUpdate($page['tables'], __DIR__ . '/' . $page['file']);
     echo "  <url>\n";
     echo "    <loc>" . e(SITE_URL . $page['loc']) . "</loc>\n";
     echo "    <lastmod>{$lastmod}</lastmod>\n";

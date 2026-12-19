@@ -60,17 +60,21 @@ $orcidUrl = getSetting('orcid_url');
                 </div>
                 <div class="footer__col">
                     <h4 class="footer__heading">Quick Links</h4>
+                    <?php /*
+                       Built from navigationItems(), the same source as the top
+                       menu, so a page added in the admin appears here too. The
+                       hardcoded list this replaced had already fallen behind -
+                       it was missing Refugee Student Support.
+                    */ ?>
                      <ul class="footer__list">
-                        <li><a href="<?= SITE_URL ?>/">Home</a></li>
-                        <li><a href="<?= SITE_URL ?>/research.php">Research</a></li>
-                        <li><a href="<?= SITE_URL ?>/teachings.php">Teaching</a></li>
-                        <li><a href="<?= SITE_URL ?>/publications.php">Publications</a></li>
-                        <li><a href="<?= SITE_URL ?>/presentations.php">Presentations</a></li>
-                        <li><a href="<?= SITE_URL ?>/media-appearances.php">Media</a></li>
-                        <li><a href="<?= SITE_URL ?>/migration-studies.php">Migration Studies</a></li>
-                        <li><a href="<?= SITE_URL ?>/professional-service.php">Professional Service</a></li>
-                        <li><a href="<?= SITE_URL ?>/community-engagement.php">Community Engagement</a></li>
-                        <li><a href="<?= SITE_URL ?>/contact.php">Contact</a></li>
+                        <?php foreach (navigationItems() as $navItem): ?>
+                            <?php if (!empty($navItem['href'])): ?>
+                            <li><a href="<?= SITE_URL . e($navItem['href']) ?>"><?= e($navItem['label']) ?></a></li>
+                            <?php endif; ?>
+                            <?php foreach ($navItem['children'] ?? [] as $navChild): ?>
+                            <li><a href="<?= SITE_URL . e($navChild['href']) ?>"><?= e($navChild['label']) ?></a></li>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </ul>
                 </div>
                 <div class="footer__col">

@@ -488,6 +488,209 @@ function validateSchemaOrFail(array $input, array $schema, bool $rejectUnknown =
 define('ALLOWED_HTML_TAGS', '<a><p><br><strong><b><em><i><ul><ol><li><h3><h4><h5><h6><blockquote><span><sub><sup><hr>');
 
 /**
+ * The site's top-level menu, as data.
+ *
+ * One definition serves both the public nav and the admin's "where should this
+ * page go?" picker. Keeping them apart is how a builder ends up offering a
+ * parent that the menu does not actually render, so the picker reads this.
+ *
+ * Each entry carries:
+ *   key      a stable identifier, stored on a custom page as its parent_key
+ *   label    what the menu shows
+ *   href     the parent's own page, or null when it is only a menu heading
+ *   match    page slugs that should light this entry up
+ *   children built-in sub-pages; admin-built pages are merged in below
+ *
+ * @param bool $withCustom false returns the built-in skeleton only, which is
+ *                         what the admin picker needs (a page cannot be filed
+ *                         under another admin-built page).
+ */
+function navigationItems(bool $withCustom = true): array {
+    $items = [
+        ['key' => 'home',          'label' => 'Home',          'href' => '/',                      'match' => ['home'],              'children' => []],
+        ['key' => 'research',      'label' => 'Research',      'href' => '/research.php',          'match' => ['research'],          'children' => []],
+        ['key' => 'teachings',     'label' => 'Teaching',      'href' => '/teachings.php',         'match' => ['teachings'],         'children' => []],
+        ['key' => 'publications',  'label' => 'Publications',  'href' => '/publications.php',      'match' => ['publications'],      'children' => []],
+        ['key' => 'presentations', 'label' => 'Presentations', 'href' => '/presentations.php',     'match' => ['presentations'],     'children' => []],
+        ['key' => 'media',         'label' => 'Media',         'href' => '/media-appearances.php', 'match' => ['media-appearances'], 'children' => []],
+        [
+            'key' => 'service', 'label' => 'Service', 'href' => null,
+            'match' => ['migration-studies', 'professional-service', 'community-engagement', 'refugee-student-support'],
+            'children' => [
+                ['label' => 'Migration Studies',       'href' => '/migration-studies.php',       'slug' => 'migration-studies'],
+                ['label' => 'Professional Service',    'href' => '/professional-service.php',    'slug' => 'professional-service'],
+                ['label' => 'Community Engagement',    'href' => '/community-engagement.php',    'slug' => 'community-engagement'],
+                ['label' => 'Refugee Student Support', 'href' => '/refugee-student-support.php', 'slug' => 'refugee-student-support'],
+            ],
+        ],
+        ['key' => 'contact', 'label' => 'Contact', 'href' => '/contact.php', 'match' => ['contact'], 'children' => []],
+    ];
+
+    if (!$withCustom) {
+        return $items;
+    }
+
+    // Admin-built pages join their chosen parent; those with no parent become
+    // top-level entries, inserted before Contact so it stays last.
+    $byParent = [];
+    $topLevel  = [];
+    foreach (getCustomPagesForNav() as $page) {
+        $entry = [
+            'label' => $page['title'],
+            'href'  => customPageHref($page['slug']),
+            'slug'  => 'custom:' . $page['slug'],
+        ];
+        if ($page['parent_key'] === '') {
+            $topLevel[] = $entry;
+        } else {
+            $byParent[$page['parent_key']][] = $entry;
+        }
+    }
+
+    foreach ($items as &$item) {
+        if (!empty($byParent[$item['key']])) {
+            $item['children'] = array_merge($item['children'], $byParent[$item['key']]);
+        }
+    }
+    unset($item);
+
+    if ($topLevel) {
+        $out = [];
+        foreach ($items as $item) {
+            if ($item['key'] === 'contact') {
+                foreach ($topLevel as $t) {
+                    $out[] = ['key' => $t['slug'], 'label' => $t['label'], 'href' => $t['href'],
+                              'match' => [$t['slug']], 'children' => []];
+                }
+            }
+            $out[] = $item;
+        }
+        $items = $out;
+    }
+
+    return $items;
+}
+
+/**
+ * The public URL of an admin-built page.
+ *
+ * .htaccess rewrites /p/<slug> onto page.php. The site already relies on
+ * mod_rewrite for the https redirect and for sitemap.xml, so this adds no new
+ * dependency, and page.php still answers ?slug= directly for any link that was
+ * shared before.
+ */
+function customPageHref(string $slug): string {
+    return '/p/' . rawurlencode($slug);
+}
+
+/** Item kinds a custom page can hold. Anything else is rejected on save. */
+function customPageItemTypes(): array {
+    return ['person', 'reading', 'link', 'pdf', 'video'];
+}
+
+/** Visible custom pages, ordered as the admin arranged them. */
+function getCustomPagesForNav(): array {
+    global $pdo;
+    static $cache = null;
+    if ($cache !== null) return $cache;
+    try {
+        $cache = $pdo->query(
+            "SELECT id, slug, title, parent_key
+               FROM custom_pages
+              WHERE is_visible = 1
+              ORDER BY display_order ASC, title ASC"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        // The site must still render on a host where v6 has not been applied.
+        error_log('[custom pages] nav query failed: ' . $e->getMessage());
+        $cache = [];
+    }
+    return $cache;
+}
+
+/** One page by slug, for the public renderer. Null when hidden or absent. */
+function getCustomPage(string $slug): ?array {
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT * FROM custom_pages WHERE slug = ? AND is_visible = 1");
+    $stmt->execute([$slug]);
+    return $stmt->fetch() ?: null;
+}
+
+/** A page's content blocks, in order. */
+function getCustomPageSections(int $pageId): array {
+    global $pdo;
+    $stmt = $pdo->prepare(
+        "SELECT * FROM custom_page_sections
+          WHERE page_id = ? AND is_visible = 1
+          ORDER BY display_order ASC, id ASC"
+    );
+    $stmt->execute([$pageId]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * A page's items of one kind.
+ *
+ * $sectionId null returns the page-level items (people, further reading);
+ * an integer returns the ones attached to that content block.
+ */
+function getCustomPageItems(int $pageId, string $type, ?int $sectionId = null): array {
+    global $pdo;
+    if (!in_array($type, customPageItemTypes(), true)) return [];
+
+    $sql = "SELECT * FROM custom_page_items
+             WHERE page_id = ? AND item_type = ? AND is_visible = 1
+               AND section_id " . ($sectionId === null ? "IS NULL" : "= ?") . "
+             ORDER BY display_order ASC, id ASC";
+    $params = [$pageId, $type];
+    if ($sectionId !== null) $params[] = $sectionId;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+/** Every visible page, for the sitemap and site search. */
+function getAllCustomPages(): array {
+    global $pdo;
+    try {
+        return $pdo->query(
+            "SELECT * FROM custom_pages WHERE is_visible = 1
+              ORDER BY display_order ASC, title ASC"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        error_log('[custom pages] list query failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Turn a title into a URL slug, guaranteed unique.
+ *
+ * $ignoreId lets a page keep its own slug while being renamed; without it a
+ * save would collide with the row being saved and append -2 every time.
+ */
+function customPageSlug(string $title, ?int $ignoreId = null): string {
+    global $pdo;
+    $base = strtolower(trim($title));
+    $base = preg_replace('/[^a-z0-9]+/', '-', $base);
+    $base = trim((string) $base, '-');
+    if ($base === '') $base = 'page';
+    $base = substr($base, 0, 70);
+
+    $slug = $base;
+    for ($n = 2; $n < 500; $n++) {
+        $sql = "SELECT COUNT(*) FROM custom_pages WHERE slug = ?"
+             . ($ignoreId ? " AND id <> ?" : "");
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($ignoreId ? [$slug, $ignoreId] : [$slug]);
+        if ((int) $stmt->fetchColumn() === 0) return $slug;
+        $slug = $base . '-' . $n;
+    }
+    return $base . '-' . bin2hex(random_bytes(3));
+}
+
+/**
  * Campus Support Group for the Refugee Student Support Program.
  *
  * Ordered the way the admin arranges it, not alphabetically: the coordinator is

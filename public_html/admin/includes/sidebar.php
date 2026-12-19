@@ -10,6 +10,8 @@
         <a href="edit-presentations.php" class="admin-sidebar__link <?= $adminPage === 'edit-presentations' ? 'admin-sidebar__link--active' : '' ?>">🎤 Presentations</a>
         <a href="edit-media-appearances.php" class="admin-sidebar__link <?= $adminPage === 'edit-media-appearances' ? 'admin-sidebar__link--active' : '' ?>">📰 Media</a>
         
+        <a href="pages.php" class="admin-sidebar__link <?= in_array($adminPage ?? '', ['pages'], true) ? 'admin-sidebar__link--active' : '' ?>" style="margin-top: 0.5rem;">&#128220; Pages</a>
+
         <div style="padding: 0.5rem 1.5rem; font-size: 0.75rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.5rem;">Services Pages</div>
         <a href="edit-migration.php" class="admin-sidebar__link <?= $adminPage === 'edit-migration' ? 'admin-sidebar__link--active' : '' ?>">🌍 Migration Studies</a>
         <a href="edit-professional-service.php" class="admin-sidebar__link <?= $adminPage === 'edit-professional-service' ? 'admin-sidebar__link--active' : '' ?>">⚖️ Prof. Service</a>

@@ -1,4 +1,30 @@
-<?php $current = currentPage(); ?>
+<?php
+/*
+ * The menu is rendered from navigationItems(), which also feeds the admin's
+ * parent picker - so a page filed under "Research" appears under Research
+ * here without anyone editing this file.
+ *
+ * An entry becomes a dropdown as soon as it has children. When it also has a
+ * page of its own, that page is the first item in the dropdown, so the parent
+ * stays reachable: on a touch screen the trigger opens the menu rather than
+ * following the link, and without this its own page would be unreachable.
+ */
+$navItems = navigationItems();
+
+// page.php sets $currentCustomSlug; everything else is identified by filename.
+$current   = currentPage();
+$activeSlug = isset($currentCustomSlug) && $currentCustomSlug !== ''
+    ? 'custom:' . $currentCustomSlug
+    : $current;
+
+$isActive = function (array $item) use ($activeSlug): bool {
+    if (in_array($activeSlug, $item['match'] ?? [], true)) return true;
+    foreach ($item['children'] ?? [] as $child) {
+        if (($child['slug'] ?? null) === $activeSlug) return true;
+    }
+    return false;
+};
+?>
 <nav class="nav" id="mainNav">
     <div class="nav__container">
         <a href="<?= SITE_URL ?>/" class="nav__brand">Rey Koslowski</a>
@@ -8,28 +34,32 @@
             <span class="nav__toggle-bar"></span>
         </button>
         <div class="nav__menu" id="navMenu">
-            <a href="<?= SITE_URL ?>/" class="nav__link <?= $current === 'home' ? 'nav__link--active' : '' ?>">Home</a>
-            <a href="<?= SITE_URL ?>/research.php" class="nav__link <?= $current === 'research' ? 'nav__link--active' : '' ?>">Research</a>
-            <a href="<?= SITE_URL ?>/teachings.php" class="nav__link <?= $current === 'teachings' ? 'nav__link--active' : '' ?>">Teaching</a>
-            <a href="<?= SITE_URL ?>/publications.php" class="nav__link <?= $current === 'publications' ? 'nav__link--active' : '' ?>">Publications</a>
-            <a href="<?= SITE_URL ?>/presentations.php" class="nav__link <?= $current === 'presentations' ? 'nav__link--active' : '' ?>">Presentations</a>
-            <a href="<?= SITE_URL ?>/media-appearances.php" class="nav__link <?= $current === 'media-appearances' ? 'nav__link--active' : '' ?>">Media</a>
-            
-            <!-- Services dropdown — responsive: click on mobile, hover on desktop -->
-            <div class="nav__item nav__item--dropdown" id="servicesDropdown">
-                <button class="nav__link nav__link--dropdown-trigger <?= in_array($current, ['migration-studies', 'professional-service', 'community-engagement', 'refugee-student-support']) ? 'nav__link--active' : '' ?>" 
-                        aria-expanded="false" aria-haspopup="true" type="button">
-                    Service ▾
-                </button>
-                <div class="nav__dropdown" role="menu">
-                    <a href="<?= SITE_URL ?>/migration-studies.php" class="nav__dropdown-link" role="menuitem">Migration Studies</a>
-                    <a href="<?= SITE_URL ?>/professional-service.php" class="nav__dropdown-link" role="menuitem">Professional Service</a>
-                    <a href="<?= SITE_URL ?>/community-engagement.php" class="nav__dropdown-link" role="menuitem">Community Engagement</a>
-                    <a href="<?= SITE_URL ?>/refugee-student-support.php" class="nav__dropdown-link" role="menuitem">Refugee Student Support</a>
-                </div>
-            </div>
+            <?php foreach ($navItems as $item): ?>
+                <?php $active = $isActive($item) ? ' nav__link--active' : ''; ?>
 
-            <a href="<?= SITE_URL ?>/contact.php" class="nav__link <?= $current === 'contact' ? 'nav__link--active' : '' ?>">Contact</a>
+                <?php if (empty($item['children'])): ?>
+                    <a href="<?= SITE_URL . e($item['href'] ?? '/') ?>"
+                       class="nav__link<?= $active ?>"><?= e($item['label']) ?></a>
+
+                <?php else: ?>
+                    <div class="nav__item nav__item--dropdown">
+                        <button class="nav__link nav__link--dropdown-trigger<?= $active ?>"
+                                aria-expanded="false" aria-haspopup="true" type="button">
+                            <?= e($item['label']) ?> &#9662;
+                        </button>
+                        <div class="nav__dropdown" role="menu">
+                            <?php if (!empty($item['href'])): ?>
+                            <a href="<?= SITE_URL . e($item['href']) ?>" class="nav__dropdown-link"
+                               role="menuitem"><?= e($item['label']) ?> overview</a>
+                            <?php endif; ?>
+                            <?php foreach ($item['children'] as $child): ?>
+                            <a href="<?= SITE_URL . e($child['href']) ?>" class="nav__dropdown-link"
+                               role="menuitem"><?= e($child['label']) ?></a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            <?php endforeach; ?>
 
             <?php /*
                 Site search. A real GET form, so it works with scripting

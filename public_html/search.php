@@ -169,6 +169,35 @@ if ($term !== '') {
                 'href'    => fn($r) => $r['profile_url'] ?: SITE_URL . '/refugee-student-support.php',
                 'meta'    => fn($r) => 'Campus Support Group',
             ],
+            /*
+             * Admin-built pages. Their prose lives in two places - the page's
+             * own intro and its content blocks - so both are searched, and the
+             * result links to the page either way.
+             */
+            [
+                'label'   => 'Pages',
+                'sql'     => "SELECT title, subtitle, intro, slug FROM custom_pages
+                              WHERE is_visible = 1
+                                AND (title LIKE ? OR subtitle LIKE ? OR intro LIKE ?)
+                              ORDER BY display_order ASC LIMIT 20",
+                'title'   => fn($r) => $r['title'],
+                'snippet' => fn($r) => $r['subtitle'] ?: strip_tags((string) $r['intro']),
+                'href'    => fn($r) => SITE_URL . customPageHref($r['slug']),
+                'meta'    => fn($r) => '',
+            ],
+            [
+                'label'   => 'Pages',
+                'sql'     => "SELECT s.heading, s.body, p.title AS page_title, p.slug
+                                FROM custom_page_sections s
+                                JOIN custom_pages p ON p.id = s.page_id
+                               WHERE s.is_visible = 1 AND p.is_visible = 1
+                                 AND (s.heading LIKE ? OR s.body LIKE ?)
+                               ORDER BY s.display_order ASC LIMIT 20",
+                'title'   => fn($r) => ($r['heading'] !== '' ? $r['heading'] : $r['page_title']),
+                'snippet' => fn($r) => strip_tags((string) $r['body']),
+                'href'    => fn($r) => SITE_URL . customPageHref($r['slug']),
+                'meta'    => fn($r) => $r['page_title'],
+            ],
             [
                 'label'   => 'Refugee Student Support',
                 'sql'     => "SELECT title, url FROM refugee_support_resources

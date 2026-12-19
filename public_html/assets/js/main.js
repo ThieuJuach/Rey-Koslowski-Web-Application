@@ -33,37 +33,52 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Services dropdown: touch/click support for mobile/tablet ---
-    const servicesDropdown = document.getElementById('servicesDropdown');
-    if (servicesDropdown) {
-        const trigger = servicesDropdown.querySelector('.nav__link--dropdown-trigger');
-        const dropdown = servicesDropdown.querySelector('.nav__dropdown');
+    /*
+     * --- Nav dropdowns: touch/click support for mobile/tablet ---
+     *
+     * Bound to every dropdown, not to one id. The menu is built from
+     * navigationItems(), so any top-level entry becomes a dropdown the moment
+     * an admin files a page beneath it - the old code hooked #servicesDropdown
+     * alone and those new menus would simply not have opened on touch.
+     *
+     * One document-level listener closes whichever menu is open, rather than
+     * one listener per dropdown.
+     */
+    const dropdowns = document.querySelectorAll('.nav__item--dropdown');
 
-        if (trigger && dropdown) {
-            // Toggle on click/touch (works on mobile, tablet, desktop)
-            trigger.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const isOpen = dropdown.classList.contains('nav__dropdown--open');
-                // Close all other dropdowns first
-                document.querySelectorAll('.nav__dropdown--open').forEach(d => d.classList.remove('nav__dropdown--open'));
-                if (!isOpen) {
-                    dropdown.classList.add('nav__dropdown--open');
-                    trigger.setAttribute('aria-expanded', 'true');
-                } else {
-                    dropdown.classList.remove('nav__dropdown--open');
-                    trigger.setAttribute('aria-expanded', 'false');
-                }
+    dropdowns.forEach((item) => {
+        const trigger = item.querySelector('.nav__link--dropdown-trigger');
+        const dropdown = item.querySelector('.nav__dropdown');
+        if (!trigger || !dropdown) return;
+
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = dropdown.classList.contains('nav__dropdown--open');
+
+            // Only one open at a time, so two menus cannot overlap.
+            document.querySelectorAll('.nav__dropdown--open').forEach((d) => {
+                d.classList.remove('nav__dropdown--open');
+                const t = d.parentElement && d.parentElement.querySelector('.nav__link--dropdown-trigger');
+                if (t) t.setAttribute('aria-expanded', 'false');
             });
 
-            // Close dropdown when clicking outside
-            document.addEventListener('click', (e) => {
-                if (!servicesDropdown.contains(e.target)) {
-                    dropdown.classList.remove('nav__dropdown--open');
-                    trigger.setAttribute('aria-expanded', 'false');
-                }
+            if (!isOpen) {
+                dropdown.classList.add('nav__dropdown--open');
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+
+    if (dropdowns.length) {
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.nav__item--dropdown')) return;
+            document.querySelectorAll('.nav__dropdown--open').forEach((d) => {
+                d.classList.remove('nav__dropdown--open');
+                const t = d.parentElement && d.parentElement.querySelector('.nav__link--dropdown-trigger');
+                if (t) t.setAttribute('aria-expanded', 'false');
             });
-        }
+        });
     }
 
 

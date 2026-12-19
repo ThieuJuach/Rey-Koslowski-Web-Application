@@ -31,6 +31,11 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 # changes. The .xml URL is preserved because it is already submitted to Search Console.
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
+# Admin-built pages: /p/<slug> serves page.php?slug=<slug>.
+# Links are generated in the ?slug= form, so the site still works where
+# mod_rewrite is missing; this only gives those pages a tidier address.
+RewriteRule ^p/([A-Za-z0-9_-]+)/?$ page.php?slug=$1 [L,QSA]
+
 # ── Keep non-production hosts out of search results ──
 # The staging site runs the identical codebase, so without this it would serve
 # the same crawl-permitting robots.txt and compete with the real domain. Any
